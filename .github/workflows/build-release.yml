@@ -141,7 +141,7 @@ jobs:
 
           add_library(car_generator SHARED native_bridge.cpp)
           find_library(android_log log)
-          target_link_libraries(car_generator \${android_log})
+          target_link_libraries(car_generator ${android_log})
           EOF
 
           cat > android/app/src/main/cpp/native_bridge.cpp <<'EOF'
@@ -201,7 +201,7 @@ jobs:
 
                   <provider
                       android:name="androidx.core.content.FileProvider"
-                      android:authorities="\${applicationId}.fileprovider"
+                      android:authorities="${applicationId}.fileprovider"
                       android:exported="false"
                       android:grantUriPermissions="true">
                       <meta-data
@@ -472,11 +472,11 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-\${{ github.run_number }}
-          name: Car Generator Build \${{ github.run_number }}
-          target_commitish: \${{ github.sha }}
+          tag_name: build-${{ github.run_number }}
+          name: Car Generator Build ${{ github.run_number }}
+          target_commitish: main
           files: |
             release/car-generator-windows-x64.exe
             release/car-generator-android.apk
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
