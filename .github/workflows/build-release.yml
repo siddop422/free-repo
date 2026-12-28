@@ -16,16 +16,17 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install MinGW-w64 and GLFW
+      - name: Install MinGW-w64, GLFW and pkg-config
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
           update: true
-          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-glfw
+          install: pkgconf mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-glfw
 
       - name: Compile standalone viewer
         shell: msys2 {0}
         run: |
+          pkg-config --static --cflags --libs glfw3
           g++ -std=c++17 -O2 -DNDEBUG -s -static -static-libgcc -static-libstdc++ \
             viewer_gl.cpp bomb_model.cpp \
             -o bomb-model-viewer-windows-x64.exe \
