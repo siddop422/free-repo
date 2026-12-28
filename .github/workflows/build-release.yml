@@ -30,7 +30,7 @@ jobs:
           g++ -std=c++17 -O2 -DNDEBUG -s -static -static-libgcc -static-libstdc++ \
             viewer_gl.cpp bomb_model.cpp \
             -o bomb-model-viewer-windows-x64.exe \
-            $(pkg-config --static --cflags --libs glfw3)
+            $(pkg-config --static --cflags --libs glfw3) -lopengl32
           test -s bomb-model-viewer-windows-x64.exe
 
       - name: Upload executable
