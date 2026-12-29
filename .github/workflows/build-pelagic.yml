@@ -1,0 +1,65 @@
+name: Build Pelagic Endless Windows EXE
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-pelagic.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Compile Pelagic Endless for Windows x64
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc unzip curl
+
+      - name: Download source archive and compile
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://d2ol7oe51mr4n9.cloudfront.net/user_3K9Irt2VXTem5MpSO5irRx5ygSX/164fa505-abd2-4e01-9441-3a89ef8a1bae.zip" \
+            --output /tmp/pelagic-endless-cpp.zip
+          unzip -t /tmp/pelagic-endless-cpp.zip
+          mkdir -p /tmp/pelagic-source
+          unzip -q /tmp/pelagic-endless-cpp.zip -d /tmp/pelagic-source
+          cd /tmp/pelagic-source/pelagic-endless-cpp
+
+          g++ -std=c++17 -O2 -DNDEBUG -mwindows -s -static \
+            -static-libgcc -static-libstdc++ \
+            src/main_win32.cpp -o pelagic_endless.exe \
+            -lopengl32 -lgdi32 -luser32
+
+          test -s pelagic_endless.exe
+          file pelagic_endless.exe
+          objdump -f pelagic_endless.exe
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: pelagic-endless-windows-x64
+          path: /tmp/pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pelagic-endless-build-${{ github.run_number }}
+          name: Pelagic Endless Windows Build ${{ github.run_number }}
+          target_commitish: main
+          files: /tmp/pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
