@@ -28,13 +28,14 @@ jobs:
         shell: msys2 {0}
         run: |
           set -euo pipefail
+          workspace="$(cygpath -u "$GITHUB_WORKSPACE")"
           curl --fail --location --retry 3 \
             "https://d2ol7oe51mr4n9.cloudfront.net/user_3K9Irt2VXTem5MpSO5irRx5ygSX/164fa505-abd2-4e01-9441-3a89ef8a1bae.zip" \
-            --output /tmp/pelagic-endless-cpp.zip
-          unzip -t /tmp/pelagic-endless-cpp.zip
-          mkdir -p /tmp/pelagic-source
-          unzip -q /tmp/pelagic-endless-cpp.zip -d /tmp/pelagic-source
-          cd /tmp/pelagic-source/pelagic-endless-cpp
+            --output "$workspace/pelagic-endless-cpp.zip"
+          unzip -t "$workspace/pelagic-endless-cpp.zip"
+          mkdir -p "$workspace/pelagic-source"
+          unzip -q "$workspace/pelagic-endless-cpp.zip" -d "$workspace/pelagic-source"
+          cd "$workspace/pelagic-source/pelagic-endless-cpp"
 
           g++ -std=c++17 -O2 -DNDEBUG -mwindows -s -static \
             -static-libgcc -static-libstdc++ \
@@ -49,7 +50,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pelagic-endless-windows-x64
-          path: /tmp/pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
+          path: pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
           if-no-files-found: error
           retention-days: 14
 
@@ -59,7 +60,7 @@ jobs:
           tag_name: pelagic-endless-build-${{ github.run_number }}
           name: Pelagic Endless Windows Build ${{ github.run_number }}
           target_commitish: main
-          files: /tmp/pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
+          files: pelagic-source/pelagic-endless-cpp/pelagic_endless.exe
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
